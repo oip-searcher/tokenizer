@@ -6,8 +6,8 @@ namespace Tokenizer.Processors;
 public static class TextProcessor
 {
     private static readonly Regex TokenRegex =
-        new(@"\b[\p{L}]+(?:-[\p{L}]+)*\b",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\b[а-яё]+(?:-[а-яё]+)*\b",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // Стоп-слова (минимальный набор предлогов/союзов/частиц/местоимений)
     public static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
@@ -19,9 +19,6 @@ public static class TextProcessor
         "как","что","чтобы","когда","где","куда","откуда","почему","зачем","если",
         "это","эта","этот","эти","тот","та","те","там","тут","здесь",
         "я","ты","он","она","оно","они","мы","вы","мне","тебе","ему","ей","нам","вам","их","его","ее",
-
-        // EN (на всякий)
-        "and","or","but","the","a","an","to","of","in","on","for","with","at","by","from","as","is","are","was","were","be"
     };
 
     public static string ExtractTextFromHtml(string html)
@@ -51,9 +48,15 @@ public static class TextProcessor
 
             if (token.Length < minTokenLength) continue;
             if (StopWords.Contains(token)) continue;
-
-            // выкидываем токены с цифрами (на всякий случай)
+            
             if (token.Any(char.IsDigit)) continue;
+            
+            if (token.Contains('-'))
+            {
+                var parts = token.Split('-', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 2) continue;
+                if (parts.Any(p => p.Length < 2)) continue;
+            }
 
             yield return token;
         }

@@ -8,7 +8,7 @@ public class TokenizerOptions
     public string TokensPath { get; set; } = "tokens.txt";
     public string LemmasPath { get; set; } = "lemmas.txt";
 
-    public int MinTokenLength { get; set; } = 2;
+    public int MinTokenLength { get; set; } = 3;
 
     public bool SavePerDocument { get; set; } = true;
     public string PerDocTokensDir { get; set; } = "tokens_per_doc";
